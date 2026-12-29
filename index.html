@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5a7a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Idées Duo">
+<title>Idées Duo</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#fff7f9;--card:#fff;--ink:#2b2030;--mute:#7b6c82;--pink:#ff5a7a;--pink2:#ffe1e8;--line:#f0dde3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+header{padding:calc(env(safe-area-inset-top) + 18px) 18px 8px}
+h1{margin:0;font-size:26px}
+header p{margin:4px 0 0;color:var(--mute);font-size:14px}
+main{padding:8px 16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:99px;font-size:14px;font-family:inherit}
+.chip.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 0}
+.big{width:100%;border:0;background:var(--pink);color:#fff;font-size:17px;font-weight:600;padding:15px;border-radius:16px;margin:14px 0;font-family:inherit;box-shadow:0 6px 16px rgba(255,90,122,.3)}
+.big:active{transform:scale(.98)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin:10px 0;position:relative}
+.card h3{margin:0 0 4px;font-size:17px;padding-right:40px}
+.card p{margin:0;color:#4a3d52;font-size:14.5px;line-height:1.45}
+.tags{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;background:var(--pink2);color:#b42a4c;padding:3px 9px;border-radius:99px}
+.heart{position:absolute;top:10px;right:10px;border:0;background:none;font-size:24px;padding:6px;color:#d9c7ce}
+.heart.on{color:var(--pink)}
+.link{display:inline-block;margin-top:10px;color:var(--pink);font-weight:600;font-size:14px;text-decoration:none}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+.q{font-size:21px;line-height:1.35;text-align:center;padding:26px 14px;font-weight:600}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:10px 0 9px;font-size:11px;color:var(--mute);font-family:inherit}
+nav button span{display:block;font-size:22px}
+nav button.on{color:var(--pink);font-weight:700}
+.tip{border-left:4px solid var(--pink)}
+.hide{display:none}
+#install{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#ff7896,#ff4669);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 24px) 26px calc(env(safe-area-inset-bottom) + 24px);text-align:center;overflow-y:auto}
+#install[hidden]{display:none}
+#install img{width:104px;height:104px;border-radius:24px;box-shadow:0 10px 30px rgba(120,0,30,.35)}
+#install h2{margin:18px 0 6px;font-size:28px}
+#install .lead{margin:0 0 22px;font-size:16px;opacity:.95;line-height:1.4}
+#install .ibtn{width:100%;max-width:340px;border:0;background:#fff;color:#ff4669;font-size:18px;font-weight:700;padding:16px;border-radius:16px;font-family:inherit;box-shadow:0 8px 20px rgba(120,0,30,.25)}
+#install .steps{width:100%;max-width:340px;background:rgba(255,255,255,.16);border-radius:16px;padding:14px 16px;text-align:left;font-size:15px;line-height:1.5}
+#install .steps ol{margin:0;padding-left:20px}#install .steps li{margin:6px 0}
+#install .kbd{display:inline-block;background:#fff;color:#ff4669;border-radius:7px;padding:0 6px;font-weight:700}
+#install .warn{margin-top:14px;max-width:340px;font-size:13.5px;background:rgba(0,0,0,.15);border-radius:12px;padding:10px 12px}
+#install .skip{margin-top:22px;background:none;border:0;color:#fff;opacity:.75;text-decoration:underline;font-size:13px;font-family:inherit}
+
+a.big{display:block}
+.days{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+.day{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 8px;font-size:13px;font-family:inherit;color:var(--ink);min-width:50px}
+.day small{display:block;color:var(--mute);font-size:11px}.day span{display:block;font-size:20px}
+.day.on{border-color:var(--pink);background:var(--pink2)}
+</style>
+</head>
+<body>
+<div id="install" hidden></div>
+<header>
+  <h1 id="title">💘 Idées Duo</h1>
+  <p id="sub">Des idées pour des moments cool à deux</p>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+
+<script>
+// ---------- DONNÉES ----------
+// k: s = sortie, h = maison ; lieu: d = dehors, i = dedans ; prix: 0 = gratuit, 1 = petit budget, 2 = un peu plus
+const IDEES = [
+ {k:"s",t:"Balade au parc + glace",d:"Une balade tranquille, un banc, une glace à partager. Simple et toujours réussi.",lieu:"d",prix:1,maps:"parc"},
+ {k:"s",t:"Pique-nique improvisé",d:"Passe à la boulangerie, prends des sandwichs et un jus, et installez-vous dans un parc.",lieu:"d",prix:1,maps:"parc"},
+ {k:"s",t:"Cinéma",d:"Choisissez un film que vous voulez voir tous les deux. Après, vous aurez plein de choses à vous dire.",lieu:"i",prix:2,maps:"cinéma"},
+ {k:"s",t:"Bowling",d:"Parfait pour rigoler : même si on est nul, c'est drôle. Aucun silence gênant !",lieu:"i",prix:2,maps:"bowling"},
+ {k:"s",t:"Mini-golf",d:"Ambiance détendue, un peu de compétition amicale et plein de fous rires.",lieu:"d",prix:2,maps:"mini golf"},
+ {k:"s",t:"Patinoire",d:"Se tenir la main est quasi obligatoire 😉. Pense à prendre des gants.",lieu:"i",prix:2,maps:"patinoire"},
+ {k:"s",t:"Trampoline park",d:"On saute, on tombe, on rigole. Idéal quand il pleut.",lieu:"i",prix:2,maps:"trampoline park"},
+ {k:"s",t:"Laser game",d:"Une partie en équipe (ou l'un contre l'autre). Très fun, et parfait pour casser la glace.",lieu:"i",prix:2,maps:"laser game"},
+ {k:"s",t:"Escape game",d:"Résoudre des énigmes ensemble : super pour apprendre à se connaître.",lieu:"i",prix:2,maps:"escape game"},
+ {k:"s",t:"Salle d'arcade",d:"Défi sur une borne d'arcade ou au air hockey. Le perdant paie la glace !",lieu:"i",prix:2,maps:"salle d'arcade"},
+ {k:"s",t:"Salle d'escalade",d:"Beaucoup de salles ont des créneaux ados. On s'encourage, on se motive.",lieu:"i",prix:2,maps:"salle d'escalade"},
+ {k:"s",t:"Piscine",d:"La piscine municipale coûte souvent quelques euros. Toboggans ou concours de plongeons !",lieu:"i",prix:1,maps:"piscine"},
+ {k:"s",t:"Café / chocolat chaud",d:"Un chocolat chaud, une table, et on discute. Le plan le plus simple et le plus efficace.",lieu:"i",prix:1,maps:"salon de thé"},
+ {k:"s",t:"Bubble tea + boutiques",d:"Un tour dans les magasins. Choisis-lui un petit truc rigolo (même un porte-clés).",lieu:"i",prix:1,maps:"bubble tea"},
+ {k:"s",t:"Musée ou expo",d:"Souvent gratuit pour les moins de 18 ans. Inventez des histoires sur les tableaux.",lieu:"i",prix:0,maps:"musée"},
+ {k:"s",t:"Médiathèque",d:"Choisissez une BD ou un livre l'un pour l'autre. C'est gratuit et c'est calme pour parler.",lieu:"i",prix:0,maps:"médiathèque"},
+ {k:"s",t:"Planétarium / musée des sciences",d:"Les étoiles, les expériences… on apprend des trucs fous ensemble.",lieu:"i",prix:2,maps:"planétarium"},
+ {k:"s",t:"Atelier poterie ou peinture",d:"Faites un objet l'un pour l'autre. Raté ou réussi, c'est un souvenir.",lieu:"i",prix:2,maps:"atelier poterie"},
+ {k:"s",t:"Photomaton",d:"Quatre photos rigolotes, une pour chacun. Un souvenir qui coûte 5 €.",lieu:"i",prix:1,maps:"photomaton"},
+ {k:"s",t:"Balade à vélo ou trottinette",d:"Explorez un chemin que vous ne connaissez pas. Prévois de l'eau.",lieu:"d",prix:0,maps:"piste cyclable"},
+ {k:"s",t:"Balade en forêt",d:"Air frais, calme, et on peut parler tranquillement. Reste sur les chemins balisés.",lieu:"d",prix:0,maps:"forêt"},
+ {k:"s",t:"Défi photo en ville",d:"Listez 10 choses à photographier (un chat, un truc rouge, un selfie avec une statue…). Le premier qui finit gagne.",lieu:"d",prix:0,maps:null},
+ {k:"s",t:"Jeux au parc",d:"Frisbee, badminton, ballon… Prends le matériel et c'est parti.",lieu:"d",prix:0,maps:"parc"},
+ {k:"s",t:"Ricochets au bord de l'eau",d:"Concours de ricochets sur un lac ou une rivière. Simple et étonnamment fun.",lieu:"d",prix:0,maps:"lac"},
+ {k:"s",t:"Le plus beau point de vue",d:"Cherchez l'endroit d'où on voit le mieux la ville. Rentre avant la nuit !",lieu:"d",prix:0,maps:"point de vue"},
+ {k:"s",t:"Marché du week-end",d:"Goûtez des trucs, regardez les stands, prenez des fruits pour un goûter.",lieu:"d",prix:1,maps:"marché"},
+ {k:"s",t:"Jardin botanique / serres",d:"Joli, calme, souvent gratuit. Parfait pour des photos.",lieu:"d",prix:0,maps:"jardin botanique"},
+ {k:"s",t:"Accrobranche",d:"Un peu d'aventure dans les arbres. Vérifie l'âge minimum et l'accord des parents.",lieu:"d",prix:2,maps:"accrobranche"},
+ {k:"s",t:"Match de sport local",d:"Le club de foot, basket ou hand de la ville : souvent pas cher, et l'ambiance est top.",lieu:"d",prix:1,maps:"stade"},
+ {k:"s",t:"Spectacle ou concert gratuit",d:"Regarde l'agenda de la mairie : concerts, ciné en plein air, fêtes de quartier…",lieu:"d",prix:0,maps:"mairie"},
+ {k:"s",t:"Fête foraine / marché de Noël",d:"Manèges, barbe à papa, lumières… une sortie idéale selon la saison.",lieu:"d",prix:2,maps:"fête foraine"},
+ {k:"s",t:"Zoo ou ferme pédagogique",d:"Regarder les animaux, c'est un super sujet de conversation (et de photos).",lieu:"d",prix:2,maps:"zoo"},
+ {k:"h",t:"Cuisiner ensemble",d:"Crêpes, cookies ou pizza maison. Facile, pas cher, et on mange ensuite !",prix:1},
+ {k:"h",t:"Gâteau au yaourt",d:"La recette la plus facile du monde : on mesure tout avec le pot de yaourt.",prix:1},
+ {k:"h",t:"Soirée film",d:"Pop-corn, plaid et un film choisi chacun son tour.",prix:0},
+ {k:"h",t:"Jeux vidéo en coop",d:"Mario Kart, Minecraft, Overcooked… mieux vaut jouer ensemble que l'un contre l'autre 😉",prix:0},
+ {k:"h",t:"Jeu de société",d:"Uno, Dobble, Jenga, cartes… Une façon détendue de rire ensemble.",prix:0},
+ {k:"h",t:"Quiz « Qui me connaît le mieux ? »",d:"Chacun écrit 10 questions sur lui. On compte les points, on découvre plein de choses.",prix:0},
+ {k:"h",t:"Karaoké",d:"Des paroles sur YouTube et c'est parti. Plus c'est faux, plus c'est drôle.",prix:0},
+ {k:"h",t:"Apprendre une chorégraphie",d:"Choisissez une danse TikTok et apprenez-la ensemble.",prix:0},
+ {k:"h",t:"Dessiner le portrait de l'autre",d:"En 5 minutes chrono. Le résultat sera forcément ridicule… et adorable.",prix:0},
+ {k:"h",t:"Faire un puzzle",d:"Un 500 pièces, de la musique, et on discute en même temps.",prix:1},
+ {k:"h",t:"Bracelets brésiliens / perles",d:"Faites-vous un bracelet chacun : vous aurez le même.",prix:1},
+ {k:"h",t:"Cabane en couvertures",d:"Coussins, guirlande lumineuse, un film dedans. Retour en enfance garanti.",prix:0}
+];
+
+const MANGER = [
+ {t:"Crêperie 🥞",d:"Salé puis sucré. C'est bon, pas trop cher, et l'ambiance est cosy.",prix:1,maps:"crêperie"},
+ {t:"Pizzeria 🍕",d:"Une pizza à partager, tout le monde aime. Facile pour choisir.",prix:1,maps:"pizzeria"},
+ {t:"Fast-food 🍔",d:"Burger, tacos ou kebab : pas très romantique, mais ça rassure et c'est pas cher. Choisis un coin tranquille.",prix:1,maps:"burger"},
+ {t:"Boulangerie + banc 🥖",d:"Sandwich ou quiche, et un dessert à partager au parc.",prix:1,maps:"boulangerie"},
+ {t:"Pizza à emporter au parc",d:"Moins cher qu'au resto, et plus original. S'il fait beau, c'est parfait.",prix:1,maps:"pizza à emporter"},
+ {t:"Glacier 🍦",d:"Une glace en se baladant : idéal pour un premier rendez-vous.",prix:1,maps:"glacier"},
+ {t:"Salon de thé / pâtisserie 🧁",d:"Un gâteau, un chocolat chaud, un moment doux pour discuter.",prix:1,maps:"salon de thé pâtisserie"},
+ {t:"Bubble tea 🧋",d:"Testez des parfums bizarres et notez-les sur 10.",prix:1,maps:"bubble tea"},
+ {t:"Restaurant italien 🍝",d:"Pour un « vrai » dîner. Regarde les prix avant et préviens tes parents.",prix:2,maps:"restaurant italien"},
+ {t:"Sushi / asiatique 🍣",d:"Si vous aimez tous les deux. Prenez des plats à partager.",prix:2,maps:"sushi"},
+ {t:"Food court",d:"Chacun choisit ce qu'il veut : zéro stress si vous n'aimez pas les mêmes choses.",prix:1,maps:"centre commercial"}
+];
+
+const CADEAUX = [
+ {t:"Une lettre écrite à la main",d:"Ce que tu aimes chez elle, un souvenir drôle… Ça se garde toute la vie.",prix:0},
+ {t:"Une playlist rien que pour elle",d:"10 chansons qui te font penser à elle, avec un nom de playlist mignon.",prix:0},
+ {t:"Un dessin ou une BD de vous deux",d:"Même si tu dessines mal. Surtout si tu dessines mal 😄",prix:0},
+ {t:"Des « bons » à échanger",d:"Bon pour une glace, bon pour choisir le film, bon pour une balade… Fais-en un petit carnet.",prix:0},
+ {t:"Sa friandise préférée",d:"Le truc qu'elle adore. Ça montre que tu fais attention à elle.",prix:1},
+ {t:"Une fleur (ou un petit bouquet)",d:"Classique mais ça marche toujours. Une seule fleur suffit.",prix:1},
+ {t:"Une photo de vous imprimée",d:"Imprime-la (borne photo au supermarché) et glisse-la dans un petit cadre.",prix:1},
+ {t:"Un bocal à petits mots",d:"Plein de petits papiers pliés avec des compliments et des souvenirs.",prix:1},
+ {t:"Des bracelets assortis",d:"Un pour elle, un pour toi. Fait main, c'est encore mieux.",prix:1},
+ {t:"Un petit cactus ou une plante",d:"Facile à garder et ça lui fera penser à toi.",prix:1},
+ {t:"Des chocolats",d:"Une petite boîte, ou une tablette de sa marque préférée.",prix:1},
+ {t:"Porte-clés assortis",d:"Deux moitiés qui vont ensemble, ou un truc lié à une blague entre vous.",prix:1},
+ {t:"Une peluche",d:"Choisis-en une qui a un lien avec elle (son animal préféré).",prix:2},
+ {t:"Un livre ou une BD",d:"Celui dont elle parle depuis longtemps. Écris un petit mot sur la première page.",prix:2},
+ {t:"Un mug personnalisé",d:"Avec une photo ou une phrase de vous deux.",prix:2}
+];
+
+const OCCASIONS = [
+ {t:"👋 Premier rendez-vous",d:"Fais simple et court : balade + glace ou chocolat chaud, en journée, moins de 2 h. Le but, c'est de discuter et de rigoler."},
+ {t:"🗓️ Un mois ensemble",d:"Un petit mot gentil et refaites l'activité de votre premier rendez-vous. Pas besoin de cadeau cher."},
+ {t:"🎂 Son anniversaire",d:"Un message le matin, un petit cadeau (fait main c'est top) et son goûter préféré. Demande discrètement à ses amies ce qu'elle aime."},
+ {t:"💘 Saint-Valentin (14 février)",d:"Une fleur, une lettre et une sortie simple. Ce qui compte, c'est l'attention, pas le prix."},
+ {t:"🎄 Noël",d:"Marché de Noël + chocolat chaud, et un petit cadeau à moins de 10 €. Les lumières font tout le travail."},
+ {t:"☀️ Vacances d'été",d:"Pique-nique, piscine, fête foraine, glaces… Et si l'un de vous part : une photo par jour et un compte à rebours."},
+ {t:"😢 Quand elle est triste",d:"Écoute-la sans juger, sans chercher à tout régler. Propose une balade ou un chocolat chaud, et envoie-lui un message gentil."},
+ {t:"😤 Après une dispute",d:"Attends d'être calme, parle en face plutôt que par message, écoute son point de vue et excuse-toi si tu as eu tort."},
+ {t:"📚 Période d'examens",d:"Un message d'encouragement le matin, et une petite sortie pour fêter la fin des contrôles."}
+];
+
+const QUESTIONS = [
+ "Quel est le meilleur film que tu aies vu cette année ?",
+ "Si tu pouvais voyager n'importe où demain, tu irais où ?",
+ "Quelle est ta chanson du moment ?",
+ "C'est quoi ton plus gros fou rire ?",
+ "Plutôt montagne, mer ou campagne ?",
+ "Si tu avais un super-pouvoir, ce serait quoi ?",
+ "Quel est ton plat préféré au monde ?",
+ "Quel métier tu rêves de faire plus tard ?",
+ "Quelle série tu pourrais regarder en boucle ?",
+ "Quel est ton plus beau souvenir de vacances ?",
+ "Tu préfères les chats ou les chiens ?",
+ "C'est quoi un truc que tu aimerais apprendre ?",
+ "Quel est le meilleur cadeau que tu aies reçu ?",
+ "Quelle est ta plus grande peur (même petite, comme les araignées) ?",
+ "Si tu pouvais manger un seul repas pour toujours, ce serait quoi ?",
+ "Tu es plutôt du matin ou du soir ?",
+ "Quel jeu vidéo ou sport te passionne ?",
+ "C'est quoi ton endroit préféré dans la ville ?",
+ "Si tu gagnais 1 million, tu ferais quoi en premier ?",
+ "Quel dessin animé tu regardais tout le temps petit(e) ?",
+ "Tu préfères l'été ou l'hiver ? Pourquoi ?",
+ "C'est quoi le truc le plus bizarre que tu aies mangé ?",
+ "Quel personnage de film ou de série te ressemble le plus ?",
+ "Si on était dans un jeu vidéo, ce serait lequel ?",
+ "Quel talent caché tu as ?",
+ "Tu as un rêve un peu fou ?",
+ "Quelle matière tu préfères à l'école ?",
+ "C'est quoi ta journée parfaite ?",
+ "Si tu pouvais avoir n'importe quel animal, ce serait quoi ?",
+ "Qui te fait le plus rire dans ta vie ?"
+];
+
+const MESSAGES = [
+ "Je pensais à toi et ça m'a fait sourire 😊",
+ "J'ai passé une super journée avec toi !",
+ "Bonjour ! Passe une bonne journée ☀️",
+ "Bonne nuit, fais de beaux rêves 🌙",
+ "Bonne chance pour ton contrôle, tu vas gérer 💪",
+ "Tu me fais trop rire, tu le sais ?",
+ "J'ai entendu une chanson qui m'a fait penser à toi 🎵",
+ "Ça te dit qu'on se voie ce week-end ?",
+ "Merci d'être toi 💛",
+ "J'ai hâte de te revoir !",
+ "Alors, ta journée ? Raconte-moi 😄",
+ "Je suis trop content d'être avec toi.",
+ "Courage pour aujourd'hui, je suis là si besoin.",
+ "Petit rappel : tu es géniale ✨",
+ "J'ai vu un truc qui m'a fait penser à toi, je te montre demain 😉"
+];
+
+const CONSEILS = [
+ {t:"Sois toi-même",d:"Pas besoin de jouer un rôle. Un sourire, de l'attention et de l'honnêteté valent mieux que n'importe quelle technique."},
+ {t:"Demande-lui ce qu'elle aime",d:"Le plus simple : « Tu préfères faire quoi ? ». Elle sera contente que tu demandes, et tu n'auras plus à deviner."},
+ {t:"Écoute vraiment",d:"Pose des questions, rebondis sur ses réponses, et range ton téléphone pendant que vous êtes ensemble."},
+ {t:"Prévois un plan simple",d:"Un lieu, une heure, un budget. Une activité + un goûter, ça suffit largement."},
+ {t:"Préviens tes parents",d:"Dis-leur où tu vas, avec qui et à quelle heure tu rentres. Ils seront plus cool pour les prochaines sorties."},
+ {t:"Reste dans des lieux publics et de jour",d:"À 14 ans, les meilleurs rendez-vous se font en journée, dans des endroits où il y a du monde. Rentre avant la nuit."},
+ {t:"Le respect avant tout",d:"Un « non » ou un « je ne suis pas prêt(e) » se respecte toujours, pour un câlin, un bisou ou autre chose. Ça marche dans les deux sens. Rien ne doit jamais être forcé."},
+ {t:"Pas de pression",d:"Rien ne presse. Si quelque chose te met mal à l'aise, tu as le droit de le dire ou de partir."},
+ {t:"Les petites attentions comptent",d:"Un message le matin, un compliment sincère, se souvenir d'un détail qu'elle a dit : ça fait plus d'effet qu'un gros cadeau."},
+ {t:"Attention aux photos et aux messages",d:"N'envoie jamais de photos intimes et ne partage pas ses messages ou photos privées. C'est interdit à ton âge et ça peut faire très mal."},
+ {t:"Besoin d'aide ?",d:"Si tu as un doute ou un souci, parle à un adulte de confiance. Tu peux aussi appeler le 3018 (gratuit, anonyme) pour les problèmes en ligne, ou le 119 si tu te sens en danger."}
+];
+
+// ---------- ÉTAT ----------
+const S = {tab:"idees", kind:"s", lieu:"auto", prix:"tous", fav:[], seen:0, msg:0, meteo:null, day:0};
+try{ S.fav = JSON.parse(localStorage.getItem("duo_fav")||"[]"); }catch(e){}
+const save = () => { try{ localStorage.setItem("duo_fav", JSON.stringify(S.fav)); }catch(e){} };
+const $ = s => document.querySelector(s);
+const PRIX = ["Gratuit","Petit budget","Un peu plus"];
+const LISTS = {i:IDEES, m:MANGER, c:CADEAUX, o:OCCASIONS};
+const maps = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function card(it, kind, i){
+  const id = kind + i;
+  const on = S.fav.includes(id);
+  const tags = it.prix!==undefined ? [PRIX[it.prix]] : [];
+  if(it.lieu) tags.push(it.lieu==="d"?"Dehors":"Dedans");
+  return `<div class="card">
+    <button class="heart ${on?"on":""}" data-fav="${id}" aria-label="Favori">${on?"♥":"♡"}</button>
+    <h3>${esc(it.t)}</h3><p>${esc(it.d)}</p>
+    ${tags.length?`<div class="tags">${tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`:""}
+    ${it.maps?`<a class="link" target="_blank" rel="noopener" href="${S.pos?`https://www.google.com/maps/search/${encodeURIComponent(it.maps)}/@${S.pos[0]},${S.pos[1]},14z`:maps(it.maps+" près de moi")}">📍 Voir près de moi</a>`:""}
+  </div>`;
+}
+function chips(name, opts, cur){
+  return `<div class="chips">${opts.map(([v,l])=>`<button class="chip ${String(cur)===String(v)?"on":""}" data-f="${name}" data-v="${v}">${l}</button>`).join("")}</div>`;
+}
+
+// ---------- MÉTÉO (Open-Meteo, gratuit, sans clé) ----------
+function wx(c){ if(c===0)return["☀️","grand soleil"]; if(c<=2)return["🌤️","plutôt beau"]; if(c===3)return["☁️","nuageux"];
+ if(c<=48)return["🌫️","brouillard"]; if(c<=67)return["🌧️","pluie"]; if(c<=77)return["❄️","neige"]; if(c<=82)return["🌦️","averses"];
+ if(c<=86)return["❄️","neige"]; return["⛈️","orage"]; }
+const badWx = m => m.code>=51 || m.p>=60 || m.t<4;
+const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const dayName = (i,d) => i===0?"aujourd'hui":i===1?"demain":JOURS[new Date(d+"T12:00").getDay()];
+const today = () => Array.isArray(S.meteo) ? S.meteo[+S.day] : null;
+
+async function loadMeteo(){
+ if(!S.pos) return;
+ const [lat,lon]=S.pos, key=`duo_w_${lat.toFixed(2)}_${lon.toFixed(2)}`;
+ try{ const c=JSON.parse(localStorage.getItem(key)||"null"); if(c&&Date.now()-c.t<3*3600e3&&c.v[0].d>=new Date().toISOString().slice(0,10)){ S.meteo=c.v; render(); return; } }catch(e){}
+ S.meteo="load"; render();
+ try{
+  const j=await (await tfetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=auto&forecast_days=7`,8000)).json();
+  const D=j.daily;
+  S.meteo=D.time.map((d,i)=>({d,code:D.weather_code[i],t:Math.round(D.temperature_2m_max[i]),p:D.precipitation_probability_max[i]??0}));
+  try{ localStorage.setItem(key,JSON.stringify({t:Date.now(),v:S.meteo})); }catch(e){}
+ }catch(e){ S.meteo="err"; }
+ if(+S.day>6) S.day=0;
+ render();
+}
+async function meteoCity(q){
+ q=q.trim(); if(!q) return;
+ S.meteo="load"; render();
+ try{
+  const g=await geocode(q);
+  if(!g){ S.meteo="nf"; render(); return; }
+  S.cityq=q; S.pos=[g.lat,g.lon]; S.city=g.city; S.rad=3000; S.userRad=false; S.res=null;
+  try{localStorage.setItem("duo_pos",JSON.stringify({pos:S.pos,city:S.city,cityq:q}));}catch(e){}
+  S.meteo=null; loadMeteo();
+ }catch(e){ S.meteo="err"; render(); }
+}
+function meteoBox(){
+ const m=S.meteo;
+ if(!S.pos||m==="nf") return `<div class="card tip"><p>🌦️ <b>Idées selon la météo</b> : écris ta ville et je te dis quoi faire selon le temps.</p>
+  ${m==="nf"?`<p style="margin-top:6px;color:#b42a4c">Ville introuvable, essaie le code postal.</p>`:""}
+  <form id="meteoform" style="display:flex;gap:8px;margin-top:10px"><input id="meteoin" enterkeyhint="go" autocomplete="off" placeholder="Ville ou code postal" style="flex:1;min-width:0;padding:11px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit"><button type="submit" class="chip on">OK</button></form></div>`;
+ if(m==="load"||m===null) return `<div class="card"><p>🌦️ Je regarde la météo…</p></div>`;
+ if(m==="err") return `<div class="card"><p>🌦️ Météo indisponible pour l'instant (internet ?). Les idées marchent quand même.</p></div>`;
+ const w=today(), [e,txt]=wx(w.code), bad=badWx(w);
+ return `<div class="card tip">
+  <p style="font-size:13px;color:var(--mute)">Météo à ${esc(S.city||"ta position")} · <a href="#" data-tab="pres" style="color:var(--pink)">changer</a></p>
+  <div class="days">${m.map((x,i)=>`<button class="day ${+S.day===i?"on":""}" data-f="day" data-v="${i}"><small>${i===0?"Auj.":i===1?"Dem.":dayName(i,x.d).slice(0,3)+"."}</small><span>${wx(x.code)[0]}</span>${x.t}°</button>`).join("")}</div>
+  <p style="margin-top:8px"><b>${e} ${dayName(+S.day,w.d).replace(/^./,c=>c.toUpperCase())} : ${txt}, ${w.t}°${w.p>=30?`, ${w.p}% de pluie`:""}.</b><br>
+  ${bad?"Mieux vaut une sortie à l'intérieur 🏠 (cinéma, bowling, chocolat chaud…).":"Parfait pour sortir dehors 🌳 : les idées en plein air sont en premier."}</p>
+ </div>`;
+}
+
+function effLieu(){ if(S.lieu!=="auto") return S.lieu; const w=today(); return w&&badWx(w)?"i":"tous"; }
+function current(){
+ const p = x => S.prix==="tous"||x.prix<=+S.prix;
+ if(S.kind==="s"||S.kind==="h"){
+  const L=effLieu(), w=today();
+  let l=IDEES.map((x,i)=>[x,i,"i"]).filter(([x])=>x.k===S.kind&&p(x)&&(S.kind==="h"||L==="tous"||x.lieu===L));
+  if(S.kind==="s"&&S.lieu==="auto"&&w&&!badWx(w)) l.sort((a,b)=>(a[0].lieu==="d"?0:1)-(b[0].lieu==="d"?0:1));
+  return l;
+ }
+ if(S.kind==="m") return MANGER.map((x,i)=>[x,i,"m"]).filter(([x])=>p(x));
+ if(S.kind==="c") return CADEAUX.map((x,i)=>[x,i,"c"]).filter(([x])=>p(x));
+ return OCCASIONS.map((x,i)=>[x,i,"o"]);
+}
+
+// ---------- VUES ----------
+const V = {
+ idees(){
+  const l=current(), k=S.kind;
+  let h=chips("kind",[["s","🚶 Sorties"],["m","🍕 Manger"],["h","🏠 Maison"],["c","🎁 Cadeaux"],["o","📅 Occasions"]],k);
+  if(k==="s") h+=meteoBox();
+  if(k!=="o") h+=`<button class="big" id="rand">🎲 Surprends-moi !</button>`;
+  if(k==="s") h+=`<div class="label">Où ?</div>`+chips("lieu",[["auto","🌦️ Selon la météo"],["tous","Partout"],["d","Dehors"],["i","Dedans"]],S.lieu);
+  if(k!=="o") h+=`<div class="label">Budget</div>`+chips("prix",[["tous","Peu importe"],["0","Gratuit"],["1","Petit budget"]],S.prix);
+  if(k==="h") h+=`<div class="card tip"><p>🏠 Toujours avec l'accord des parents, et quand un adulte est à la maison.</p></div>`;
+  if(k==="m") h+=`<div class="card tip"><p>💡 Regarde le menu et les prix avant d'y aller. Pour un premier rendez-vous, choisis un endroit simple et pas trop bruyant.</p></div>`;
+  h+=`<div id="list">${l.length?l.map(([x,i,kk])=>card(x,kk,i)).join(""):'<div class="empty">Rien avec ces filtres 😅 essaie autre chose.</div>'}</div>`;
+  return h;
+ },
+ parler(){
+  const q = QUESTIONS[S.seen % QUESTIONS.length], m = MESSAGES[S.msg % MESSAGES.length];
+  return `<div class="label">Un blanc dans la conversation ?</div>
+   <div class="card"><div class="q">${esc(q)}</div></div>
+   <button class="big" id="nextq">Autre question 💬</button>
+   <p style="color:var(--mute);font-size:13px;text-align:center;margin-top:-4px">Pose-la, puis réponds toi aussi : une conversation, pas un interrogatoire 😉</p>
+   <div class="label" style="margin-top:24px">Un petit message pour elle</div>
+   <div class="card"><div class="q" style="font-weight:500">${esc(m)}</div></div>
+   <div style="display:flex;gap:8px"><button class="big" id="nextm" style="background:#fff;color:var(--pink);border:1.5px solid var(--pink);box-shadow:none">Autre 🔄</button>
+   <a class="big" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m)}">Envoyer 📲</a></div>`;
+ },
+ conseils(){
+  return CONSEILS.map(c=>`<div class="card tip"><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p></div>`).join("");
+ },
+ favs(){
+  const out = S.fav.map(id=>{
+    const k=id[0], i=+id.slice(1), it=(LISTS[k]||[])[i];
+    return it?card(it,k,i):"";
+  }).join("");
+  return out || '<div class="empty">Pas encore de favoris.<br>Appuie sur ♡ pour garder une idée.</div>';
+ }
+};
+// ---------- PRÈS DE MOI (OpenStreetMap / Nominatim, gratuit, sans clé) ----------
+const CATS = {
+ cine:{l:"🎬 Cinéma",t:["cinema"],g:"cinéma"},
+ jeux:{l:"🎳 Jeux",t:["bowling_alley","amusement_arcade","escape_game","miniature_golf","ice_rink","trampoline_park"],g:"bowling escape game"},
+ parcs:{l:"🌳 Parcs",t:["park","garden"],g:"parc"},
+ manger:{l:"🍕 Manger",t:["fast_food","restaurant"],g:"restaurant pas cher"},
+ gouter:{l:"🍦 Goûter",t:["ice_cream","cafe"],g:"glacier salon de thé"},
+ culture:{l:"🖼️ Culture",t:["museum","zoo","viewpoint","theme_park","library"],g:"musée"}
+};
+const TYPES = {cinema:"Cinéma",bowling_alley:"Bowling",amusement_arcade:"Salle d'arcade",miniature_golf:"Mini-golf",escape_game:"Escape game",ice_rink:"Patinoire",trampoline_park:"Trampoline park",park:"Parc",garden:"Jardin",restaurant:"Restaurant",fast_food:"Fast-food",cafe:"Café",ice_cream:"Glacier",museum:"Musée",zoo:"Zoo",viewpoint:"Point de vue",theme_park:"Parc d'attractions",library:"Médiathèque"};
+// cantines, restos d'entreprise, etc. : pas pour un rendez-vous
+const BAD = /inter.?entreprise|cantine|scolaire|restaurant (municipal|universitaire|administratif|d'entreprise|du personnel)|^r\.?u\.? |^ru$|cafétéria|self[- ]service|crous|lycée|collège|école|ehpad|hôpital/i;
+Object.assign(S,{cat:"cine",rad:3000,pos:null,city:"",res:null,loading:false,err:"",note:"",qid:0});
+try{ const p=JSON.parse(localStorage.getItem("duo_pos")||"null"); if(p){S.pos=p.pos;S.city=p.city;S.cityq=p.cityq||"";} }catch(e){}
+
+function dist(a,b,c,d){const R=6371e3,r=x=>x*Math.PI/180,dp=r(c-a),dl=r(d-b);
+ const h=Math.sin(dp/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+const fmtD = m => m<1000?Math.round(m/10)*10+" m":(m/1000).toFixed(1).replace(".",",")+" km";
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const enc = encodeURIComponent;
+function tfetch(u,ms=10000){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms);
+ return fetch(u,{signal:c.signal}).finally(()=>clearTimeout(t)); }
+const gmaps = (what,lat,lon) => `https://www.google.com/maps/search/${enc(what)}/@${lat},${lon},14z`;
+
+function cacheGet(k){ try{ const c=JSON.parse(localStorage.getItem(k)||"null"); if(c&&Date.now()-c.t<3*864e5) return c.v; }catch(e){} return null; }
+function cacheSet(k,v){ try{ localStorage.setItem(k,JSON.stringify({t:Date.now(),v})); }catch(e){} }
+
+async function nomType(type,lat,lon,rad){
+ const dLat=rad/111320, dLon=rad/(111320*Math.cos(lat*Math.PI/180));
+ const vb=[lon-dLon,lat+dLat,lon+dLon,lat-dLat].map(x=>x.toFixed(5)).join(",");
+ const r=await tfetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&bounded=1&addressdetails=1&accept-language=fr&viewbox=${vb}&amenity=${type}`);
+ if(!r.ok) throw new Error("HTTP "+r.status);
+ return r.json();
+}
+function toPlace(x,lat,lon){
+ if(!x.name || BAD.test(x.name)) return null;
+ const a=x.address||{}, la=+x.lat, lo=+x.lon;
+ const rue=[a.house_number,a.road||a.pedestrian].filter(Boolean).join(" ");
+ const ville=a.city||a.town||a.village||a.municipality||a.suburb||"";
+ return {n:x.name,type:TYPES[x.type]||"",addr:[rue,ville].filter(Boolean).join(", "),ville,la,lo,d:dist(lat,lon,la,lo)};
+}
+function maybeWiden(){
+ // peu de résultats ? on élargit tout seul (3 → 6 → 12 km)
+ if(!S.userRad&&S.res&&S.res.length<3&&S.rad<12000){ S.rad*=2; S.note=`Peu de résultats tout près : j'ai élargi à ${S.rad/1000} km.`; search(true); return true; }
+ return false;
+}
+async function search(widening){
+ if(!S.pos) return;
+ if(!widening) S.note="";
+ const id=++S.qid, [lat,lon]=S.pos, rad=S.rad, cat=CATS[S.cat];
+ const key=`duo_c_${S.cat}_${rad}_${lat.toFixed(3)}_${lon.toFixed(3)}`;
+ const cached=cacheGet(key);
+ if(cached){ S.res=cached; S.loading=false; S.err=""; if(!maybeWiden()) render(); return; }
+ S.loading=true; S.err=""; S.res=[]; render();
+ const all=new Map(); let fails=0;
+ for(let i=0;i<cat.t.length;i++){
+  if(i) await sleep(1100);                // règle Nominatim : 1 requête / seconde
+  if(id!==S.qid) return;                  // l'utilisateur a changé de filtre
+  try{
+   (await nomType(cat.t[i],lat,lon,rad)).forEach(x=>{
+    const p=toPlace(x,lat,lon); if(!p||p.d>rad*1.05) return;
+    const k=p.n.toLowerCase(); if(!all.has(k)||all.get(k).d>p.d) all.set(k,p);
+   });
+  }catch(e){ fails++; }
+  if(id!==S.qid) return;
+  S.res=[...all.values()].sort((a,b)=>a.d-b.d).slice(0,30);
+  S.loading=i<cat.t.length-1; render();
+ }
+ if(fails===cat.t.length){ S.err="Le service de cartes ne répond pas (internet ?). Utilise le bouton Google Maps en attendant."; S.res=null; }
+ else cacheSet(key,S.res);
+ S.loading=false;
+ if(!S.err&&maybeWiden()) return;
+ render();
+}
+function setPos(lat,lon,city){
+ S.rad=3000; S.userRad=false; S.pos=[lat,lon]; S.city=city||""; S.meteo=null; S.day=0; loadMeteo();
+ try{localStorage.setItem("duo_pos",JSON.stringify({pos:S.pos,city:S.city,cityq:S.cityq||""}));}catch(e){}
+ search();
+}
+async function reverse(lat,lon){
+ try{ const j=await (await tfetch(`https://api-adresse.data.gouv.fr/reverse/?lon=${lon}&lat=${lat}`,6000)).json();
+      const c=j.features?.[0]?.properties?.city; if(c) return c; }catch(e){}
+ try{ const a=(await (await tfetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=12&accept-language=fr&lat=${lat}&lon=${lon}`,6000)).json()).address||{};
+      return a.city||a.town||a.village||a.municipality||""; }catch(e){ return ""; }
+}
+function locate(){
+ if(!navigator.geolocation){ S.err="La localisation n'est pas disponible ici. Écris ta ville ci-dessus."; render(); return; }
+ S.loading=true; S.err=""; S.res=null; render();
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const {latitude:la,longitude:lo}=p.coords;
+  S.cityq=""; setPos(la,lo,"Autour de moi");
+  const c=await reverse(la,lo); if(c){ S.city=c; try{localStorage.setItem("duo_pos",JSON.stringify({pos:S.pos,city:c,cityq:""}));}catch(e){} render(); }
+ },()=>{ S.loading=false; S.err="Localisation refusée ou indisponible. Écris le nom de ta ville (ou le code postal) ci-dessus 👆"; render(); },
+ {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+}
+async function geocode(q){
+ // 1) Base Adresse Nationale (très bonne pour la France, codes postaux inclus)
+ try{ const j=await (await tfetch("https://api-adresse.data.gouv.fr/search/?type=municipality&limit=1&q="+enc(q),6000)).json();
+      const f=j.features?.[0];
+      if(f&&f.properties.score>0.5) return {lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],city:f.properties.city||f.properties.label}; }catch(e){}
+ // 2) OpenStreetMap (marche aussi hors de France)
+ const j=await (await tfetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=fr&q="+enc(q),8000)).json();
+ if(j.length) return {lat:+j[0].lat,lon:+j[0].lon,city:j[0].display_name.split(",")[0]};
+ return null;
+}
+async function byCity(q){
+ q=q.trim(); if(!q) return;
+ S.cityq=q; S.loading=true; S.err=""; S.res=null; render();
+ try{
+  const g=await geocode(q);
+  if(!g){ S.loading=false; S.err="Ville introuvable. Essaie avec le code postal (ex : 78190)."; render(); return; }
+  setPos(g.lat,g.lon,g.city);
+ }catch(e){ S.loading=false; S.err="Recherche impossible (pas d'internet ?)."; render(); }
+}
+
+V.pres=function(){
+ let h=`<button class="big" id="loc">📍 Me localiser</button>
+  <form id="cityform" style="display:flex;gap:8px;align-items:center"><input id="cityin" enterkeyhint="search" autocomplete="off" placeholder="ou écris ta ville / code postal" value="${esc(S.cityq||"")}" style="flex:1;min-width:0;padding:12px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-family:inherit"><button type="submit" class="chip on">OK</button></form>`;
+ if(!S.pos){
+  if(S.loading) h+=`<div class="empty">Je cherche où tu es… ⏳</div>`;
+  if(S.err) h+=`<div class="card tip"><p>${esc(S.err)}</p></div>`;
+  return h+(S.loading?"":`<p class="empty">Trouve des vrais endroits autour de toi : cinéma, parcs, resto, jeux…</p>`);
+ }
+ const [lat,lon]=S.pos, cat=CATS[S.cat];
+ h+=`<p style="color:var(--mute);font-size:14px;margin:12px 0 0">📍 ${esc(S.city||"Position trouvée")}</p>`;
+ h+=chips("cat",Object.entries(CATS).map(([k,v])=>[k,v.l]),S.cat);
+ h+=chips("rad",[["1500","1,5 km"],["3000","3 km"],["6000","6 km"],["12000","12 km"]],String(S.rad));
+ h+=`<a class="link" target="_blank" rel="noopener" href="${gmaps(cat.g,lat,lon)}">🔎 Voir aussi sur Google Maps (avec avis et horaires)</a>`;
+ if(S.err) h+=`<div class="card tip"><p>${esc(S.err)}</p></div>`;
+ if(S.note&&!S.loading) h+=`<p style="color:var(--mute);font-size:13px;margin:8px 0 0">ℹ️ ${esc(S.note)}</p>`;
+ if(S.res&&S.res.length){
+  h+=S.res.map(x=>`<div class="card"><h3>${esc(x.n)}</h3><p>${[x.type,x.addr].filter(Boolean).map(esc).join(" · ")}</p>
+   <div class="tags"><span class="tag">${fmtD(x.d)}</span></div>
+   <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${enc(x.n+" "+x.ville)}">🧭 Itinéraire / voir sur la carte</a></div>`).join("");
+ }
+ if(S.loading) h+=`<div class="empty">Recherche en cours… ⏳</div>`;
+ else if(S.res&&!S.res.length) h+=`<div class="empty">Rien trouvé dans ce rayon 😅<br>Agrandis la distance ou essaie Google Maps 👆</div>`;
+ if(S.res&&S.res.length) h+=`<p style="color:var(--mute);font-size:12px;text-align:center">Données © contributeurs OpenStreetMap. Vérifie les horaires avant d'y aller.</p>`;
+ return h;
+};
+const TABS = [["idees","💡","Idées"],["pres","📍","Près de moi"],["parler","💬","Parler"],["conseils","🧠","Conseils"],["favs","♥","Favoris"]];
+
+function render(){
+  $("#app").innerHTML = V[S.tab]();
+  $("#nav").innerHTML = TABS.map(([k,e,l])=>`<button data-tab="${k}" class="${S.tab===k?"on":""}"><span>${e}</span>${l}</button>`).join("");
+}
+
+// ---------- ÉVÉNEMENTS ----------
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-tab],[data-f],[data-fav],#rand,#nextq,#nextm,#loc");
+  if(!t) return;
+  if(t.tagName==="A"&&t.dataset.tab) e.preventDefault();
+  if(t.id==="loc"){ locate(); }
+    else if(t.dataset.tab){ S.tab=t.dataset.tab; render(); window.scrollTo(0,0); if(S.tab==="pres"&&S.pos&&!S.res&&!S.loading) search(); }
+  else if(t.dataset.f==="cat"||t.dataset.f==="rad"){ if(t.dataset.f==="rad") S.userRad=true; S[t.dataset.f]=t.dataset.f==="rad"?+t.dataset.v:t.dataset.v; search(); }
+  else if(t.dataset.f){ S[t.dataset.f]=t.dataset.v; render(); }
+  else if(t.dataset.fav){
+    const id=t.dataset.fav, k=S.fav.indexOf(id);
+    k>=0?S.fav.splice(k,1):S.fav.push(id); save(); render();
+  }
+  else if(t.id==="rand"){
+    const l=current(); if(!l.length) return;
+    const [x,i,kk]=l[Math.floor(Math.random()*l.length)];
+    $("#list").innerHTML = card(x,kk,i);
+    $("#list").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  else if(t.id==="nextq"){ S.seen++; render(); }
+  else if(t.id==="nextm"){ S.msg++; render(); }
+});
+document.addEventListener("submit", e=>{
+  if(e.target.id==="cityform"){ e.preventDefault(); $("#cityin").blur(); byCity($("#cityin").value); }
+  if(e.target.id==="meteoform"){ e.preventDefault(); $("#meteoin").blur(); meteoCity($("#meteoin").value); }
+});
+S.seen = Math.floor(Math.random()*QUESTIONS.length); S.msg = Math.floor(Math.random()*MESSAGES.length);
+render();
+if(S.pos) loadMeteo();
+// ---------- ÉCRAN D'INSTALLATION (avant d'utiliser l'app) ----------
+const ua = navigator.userAgent;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const isAndroid = /android/i.test(ua);
+const inApp = /FBAN|FBAV|Instagram|Snapchat|TikTok|Line\/|WhatsApp/i.test(ua);
+let deferredPrompt = null, installed = false;
+function showInstall(){
+  const box = $("#install");
+  if (isStandalone() || localStorage.getItem("duo_skip")==="1") { box.hidden = true; return; }
+  let body;
+  if (installed) {
+    body = `<p class="lead">C'est installé ! 🎉<br>Ferme cette page et ouvre <b>Idées Duo</b> depuis ton écran d'accueil.</p>`;
+  } else if (deferredPrompt) {
+    body = `<button class="ibtn" id="doInstall">📲 Installer l'app</button>`;
+  } else if (isIOS) {
+    body = `<div class="steps"><ol>
+      <li>Ouvre ce lien dans <b>Safari</b></li>
+      <li>Appuie sur <span class="kbd">⬆︎</span> <b>Partager</b> (en bas de l'écran)</li>
+      <li>Choisis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b></li>
+      <li>Ouvre <b>Idées Duo</b> depuis ton écran d'accueil 🎉</li></ol></div>`;
+  } else if (isAndroid) {
+    body = `<div class="steps"><ol>
+      <li>Ouvre ce lien dans <b>Chrome</b></li>
+      <li>Appuie sur le menu <span class="kbd">⋮</span> en haut à droite</li>
+      <li>Choisis <b>« Installer l'application »</b> (ou « Ajouter à l'écran d'accueil »)</li>
+      <li>Ouvre <b>Idées Duo</b> depuis ton écran d'accueil 🎉</li></ol></div>`;
+  } else {
+    body = `<div class="steps">📱 Idées Duo est faite pour le téléphone.<br>Ouvre ce lien sur ton portable pour l'installer.</div>`;
+  }
+  box.innerHTML = `<img src="icon-192.png" alt="">
+    <h2>Idées Duo</h2>
+    <p class="lead">Installe l'app sur ton téléphone pour l'avoir toujours sous la main, même sans internet.</p>
+    ${body}
+    ${inApp && !installed ? `<div class="warn">⚠️ Tu es dans l'appli ${/WhatsApp/i.test(ua)?"WhatsApp":"d'un réseau social"}. Ouvre le lien dans ${isIOS?"Safari":"Chrome"} (menu ⋮ ou ⋯ → « Ouvrir dans le navigateur »).</div>` : ""}
+    <button class="skip" id="skipInstall">Continuer sans installer</button>`;
+  box.hidden = false;
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; showInstall(); });
+window.addEventListener("appinstalled", () => { installed = true; deferredPrompt = null; showInstall(); });
+document.addEventListener("click", async e => {
+  if (e.target.id === "doInstall" && deferredPrompt) {
+    deferredPrompt.prompt();
+    const r = await deferredPrompt.userChoice; deferredPrompt = null;
+    if (r.outcome === "accepted") installed = true;
+    showInstall();
+  }
+  if (e.target.id === "skipInstall") { try{ localStorage.setItem("duo_skip","1"); }catch(_){} $("#install").hidden = true; }
+});
+matchMedia("(display-mode: standalone)").addEventListener?.("change", showInstall);
+showInstall();
+// PWA : installe le service worker (uniquement en https)
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
