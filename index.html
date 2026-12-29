@@ -393,6 +393,21 @@ async function nomType(type,lat,lon,rad){
  }
  throw new Error("indisponible");
 }
+// Plan B : Overpass (autre service OpenStreetMap), une seule requête pour toute la catégorie
+const KEYOF={cinema:"amenity",fast_food:"amenity",restaurant:"amenity",ice_cream:"amenity",cafe:"amenity",library:"amenity",museum:"tourism",zoo:"tourism",viewpoint:"tourism",theme_park:"tourism"};
+async function overpassCat(types,lat,lon,rad){
+ const parts=types.map(t=>`nwr(around:${rad},${lat},${lon})["${KEYOF[t]||"leisure"}"="${t}"]["name"];`).join("");
+ const q=`[out:json][timeout:15];(${parts});out center tags 150;`;
+ for(const u of ["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"]){
+  try{
+   const r=await tfetch(u+"?data="+enc(q),12000); if(!r.ok) continue;
+   const j=await r.json(); if(!Array.isArray(j.elements)) continue;
+   return j.elements.map(e=>{ const tg=e.tags||{}; const t=types.find(t=>tg[KEYOF[t]||"leisure"]===t);
+    return {name:tg.name,type:t,lat:e.lat??e.center?.lat,lon:e.lon??e.center?.lon,address:{house_number:tg["addr:housenumber"],road:tg["addr:street"],city:tg["addr:city"]}}; }).filter(x=>x.lat!=null);
+  }catch(e){}
+ }
+ throw new Error("overpass");
+}
 function toPlace(x,lat,lon){
  if(!x.name || BAD.test(x.name)) return null;
  const a=x.address||{}, la=+x.lat, lo=+x.lon;
@@ -413,21 +428,26 @@ async function search(widening){
  const cached=cacheGet(key);
  if(cached){ S.res=cached; S.loading=false; S.err=""; if(!maybeWiden()) render(); return; }
  S.loading=true; S.err=""; S.res=[]; render();
- const all=new Map(); let fails=0;
+ const all=new Map(), failed=[];
+ const add=x=>{ const p=toPlace(x,lat,lon); if(!p||p.d>rad*1.05) return; const k=p.n.toLowerCase(); if(!all.has(k)||all.get(k).d>p.d) all.set(k,p); };
  for(let i=0;i<cat.t.length;i++){
   if(i) await sleep(1100);                // règle Nominatim : 1 requête / seconde
   if(id!==S.qid) return;                  // l'utilisateur a changé de filtre
+  if(failed.length){ failed.push(...cat.t.slice(i)); break; }   // service KO : direct au plan B
   try{
-   (await nomType(cat.t[i],lat,lon,rad)).forEach(x=>{
-    const p=toPlace(x,lat,lon); if(!p||p.d>rad*1.05) return;
-    const k=p.n.toLowerCase(); if(!all.has(k)||all.get(k).d>p.d) all.set(k,p);
-   });
-  }catch(e){ fails++; }
+   (await nomType(cat.t[i],lat,lon,rad)).forEach(add);
+  }catch(e){ failed.push(cat.t[i]); }
   if(id!==S.qid) return;
   S.res=[...all.values()].sort((a,b)=>a.d-b.d).slice(0,30);
   S.loading=i<cat.t.length-1; render();
  }
- if(fails===cat.t.length){ S.err="Le service de cartes ne répond pas (internet ?). Utilise le bouton Google Maps en attendant."; S.res=null; }
+ if(failed.length){                       // le 1er service a raté : on passe au plan B
+  S.loading=true; render();
+  try{ (await overpassCat(failed,lat,lon,rad)).forEach(add); failed.length=0; }catch(e){}
+  if(id!==S.qid) return;
+  S.res=[...all.values()].sort((a,b)=>a.d-b.d).slice(0,30);
+ }
+ if(failed.length===cat.t.length){ S.err="Le service de cartes ne répond pas (internet ?). Utilise le bouton Google Maps en attendant."; S.res=null; }
  else cacheSet(key,S.res);
  S.loading=false;
  if(!S.err&&maybeWiden()) return;
