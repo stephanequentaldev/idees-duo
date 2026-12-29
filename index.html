@@ -385,9 +385,13 @@ function cacheSet(k,v){ try{ localStorage.setItem(k,JSON.stringify({t:Date.now()
 async function nomType(type,lat,lon,rad){
  const dLat=rad/111320, dLon=rad/(111320*Math.cos(lat*Math.PI/180));
  const vb=[lon-dLon,lat+dLat,lon+dLon,lat-dLat].map(x=>x.toFixed(5)).join(",");
- const r=await tfetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&bounded=1&addressdetails=1&accept-language=fr&viewbox=${vb}&amenity=${type}`);
- if(!r.ok) throw new Error("HTTP "+r.status);
- return r.json();
+ const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=40&bounded=1&addressdetails=1&accept-language=fr&viewbox=${vb}&amenity=${type}`;
+ for(let a=0;a<3;a++){                    // service occupé ou réseau lent : on réessaie
+  try{ const r=await tfetch(u,12000); if(r.ok) return await r.json(); if(r.status!==429&&r.status<500) throw new Error("HTTP "+r.status); }
+  catch(e){ if(a===2) throw e; }
+  await sleep(1500*(a+1));
+ }
+ throw new Error("indisponible");
 }
 function toPlace(x,lat,lon){
  if(!x.name || BAD.test(x.name)) return null;
@@ -440,15 +444,29 @@ async function reverse(lat,lon){
  try{ const a=(await (await tfetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=12&accept-language=fr&lat=${lat}&lon=${lon}`,6000)).json()).address||{};
       return a.city||a.town||a.village||a.municipality||""; }catch(e){ return ""; }
 }
-function locate(){
- if(!navigator.geolocation){ S.err="La localisation n'est pas disponible ici. Écris ta ville ci-dessus."; render(); return; }
- S.loading=true; S.err=""; S.res=null; render();
- navigator.geolocation.getCurrentPosition(async p=>{
-  const {latitude:la,longitude:lo}=p.coords;
-  S.cityq=""; setPos(la,lo,"Autour de moi");
-  const c=await reverse(la,lo); if(c){ S.city=c; try{localStorage.setItem("duo_pos",JSON.stringify({pos:S.pos,city:c,cityq:""}));}catch(e){} render(); }
- },()=>{ S.loading=false; S.err="Localisation refusée ou indisponible. Écris le nom de ta ville (ou le code postal) ci-dessus 👆"; render(); },
- {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+let locating=false;
+const getPos = o => new Promise((ok,ko)=>navigator.geolocation.getCurrentPosition(ok,ko,o));
+function geoErr(e){
+ if(e&&e.code===1) return "📍 La localisation est bloquée pour ce site. Autorise-la dans les réglages du téléphone (Localisation → Chrome ou Safari), ou écris ta ville ci-dessus 👆";
+ if(e&&e.code===3) return "📍 Le GPS met trop de temps à répondre (c'est fréquent à l'intérieur). Réessaie près d'une fenêtre, ou écris ta ville ci-dessus 👆";
+ return "📍 Position introuvable. Vérifie que la localisation du téléphone est activée, ou écris ta ville ci-dessus 👆";
+}
+async function locate(){
+ if(locating) return;
+ if(!navigator.geolocation||!window.isSecureContext){ S.err="La localisation n'est pas disponible ici. Écris ta ville ci-dessus 👆"; render(); return; }
+ locating=true; S.loading=true; S.err=""; S.res=null; render();
+ let p=null, err=null;
+ try{ p=await getPos({enableHighAccuracy:false,timeout:12000,maximumAge:600000}); }   // rapide (wifi / antennes)
+ catch(e){ err=e; }
+ if(!p && err && err.code!==1){                                                      // 2e essai avec le vrai GPS
+  try{ p=await getPos({enableHighAccuracy:true,timeout:25000,maximumAge:0}); }catch(e){ err=e; }
+ }
+ locating=false;
+ if(!p){ S.loading=false; S.err=geoErr(err); render(); return; }
+ const la=+p.coords.latitude.toFixed(3), lo=+p.coords.longitude.toFixed(3);   // ~100 m : suffisant et meilleur pour le cache
+ S.cityq=""; setPos(la,lo,"Autour de moi");
+ const c=await reverse(la,lo);
+ if(c){ S.city=c; try{localStorage.setItem("duo_pos",JSON.stringify({pos:S.pos,city:c,cityq:""}));}catch(e){} render(); }
 }
 async function geocode(q){
  // 1) Base Adresse Nationale (très bonne pour la France, codes postaux inclus)

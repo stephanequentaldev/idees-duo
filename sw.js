@@ -1,6 +1,6 @@
 // Service worker d'Idées Duo : garde l'app sur le téléphone pour qu'elle marche sans internet.
 // Quand tu modifies l'app, change le numéro de VERSION pour que les téléphones prennent la nouvelle version.
-const VERSION = "idees-duo-v1";
+const VERSION = "idees-duo-v2";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png",
                "./icon-maskable-512.png", "./apple-touch-icon.png", "./favicon-32.png"];
 
